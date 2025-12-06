@@ -1,0 +1,152 @@
+﻿@model MvcToDoList.ViewModels.CreateMainTaskViewModel
+
+<div class="container py-4">
+
+    <!-- Back button + header -->
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a asp-action="MainTasks" class="btn btn-light border">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Create Main Task</h2>
+            <p class="text-muted">Create a new team-based project with subtasks</p>
+        </div>
+    </div>
+
+    <form asp-action="CreateMainTask" method="post">
+
+        <!-- Main Task Card -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4 class="fw-bold mb-3">Main Task Details</h4>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Task Title</label>
+                    <input type="text" name="Title" class="form-control" placeholder="Enter task title..." required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea name="Description" rows="4" class="form-control" placeholder="Enter task description..." required></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Team</label>
+                    <select name="SelectedTeam" id="teamSelect" class="form-select" required onchange="resetSubTasks()">
+                        @foreach (var team in Model.Teams)
+                        {
+                            <option value="@team.Id">@team.Title</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- SubTasks Card -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0">SubTasks</h4>
+
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addSubTask()">
+                        <i class="bi bi-plus-lg me-1"></i> Add SubTask
+                    </button>
+                </div>
+
+                <div id="subtasksContainer" class="d-flex flex-column gap-3">
+
+                    <!-- Empty message -->
+                    <div id="noSubtasks" class="text-center text-muted py-3">
+                        No subtasks added yet. Click "Add SubTask" to get started.
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Footer buttons -->
+        <div class="d-flex justify-content-end gap-3">
+            <a asp-action="MainTasks" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Create Main Task</button>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let subTaskIndex = 0;
+
+        function resetSubTasks() {
+            document.getElementById("subtasksContainer").innerHTML = "";
+            document.getElementById("noSubtasks").style.display = "block";
+            subTaskIndex = 0;
+        }
+
+        function addSubTask() {
+            document.getElementById("noSubtasks").style.display = "none";
+
+            const container = document.getElementById("subtasksContainer");
+
+            const html = `
+                <div class="card border p-3 position-relative" id="subtask-${subTaskIndex}">
+                    <button type="button" class="btn btn-link text-danger position-absolute top-0 end-0" onclick="removeSubTask(${subTaskIndex})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+
+                    <input type="hidden" name="SubTasks[${subTaskIndex}].Id" value="temp-${Date.now()}" />
+
+                    <div class="row g-3 mt-2">
+
+                        <div class="col-md-6">
+                            <input class="form-control"
+                                   name="SubTasks[${subTaskIndex}].Title"
+                                   placeholder="SubTask title..."
+                                   required />
+                        </div>
+
+                        <div class="col-md-6">
+                            <select name="SubTasks[${subTaskIndex}].AssignedUserId" class="form-select" required>
+                                @foreach (var user in Model.Users)
+                                {
+                                            <option value="@user.Id">@user.FirstName @user.LastName</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <input type="date"
+                                   class="form-control"
+                                   name="SubTasks[${subTaskIndex}].Deadline"
+                                   required />
+                        </div>
+
+                        <div class="col-md-6">
+                            <select class="form-select" name="SubTasks[${subTaskIndex}].Status">
+                                <option value="Pending">Pending</option>
+                                <option value="Success">Success</option>
+                                <option value="Failure">Failure</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML("beforeend", html);
+            subTaskIndex++;
+        }
+
+        function removeSubTask(index) {
+            const card = document.getElementById(`subtask-${index}`);
+            if (card) card.remove();
+
+            if (document.querySelectorAll("#subtasksContainer .card").length === 0) {
+                document.getElementById("noSubtasks").style.display = "block";
+            }
+        }
+    </script>
+}

@@ -1,0 +1,137 @@
+﻿@model MvcToDoList.ViewModels.TeamsViewModel
+
+<div class="container py-4">
+
+    @if (Model.SelectedTeamId == null)
+    {
+   
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold text-dark">Teams</h2>
+                <p class="text-muted">Manage your teams and members</p>
+            </div>
+
+            <a href="@Url.Action("CreateTeam")" class="btn btn-primary d-flex align-items-center gap-2">
+                <i class="bi bi-plus-lg"></i>
+                Create Team
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var team in Model.Teams)
+            {
+                var taskCount = Model.MainTasks.Count(t => t.TeamId == team.Id);
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="text-dark">@team.Title</h5>
+                            <p class="text-muted mb-2">Members: @team.Users.Count</p>
+                            <p class="text-muted mb-3">Projects: @taskCount</p>
+
+                            <a href="@Url.Action("Index", new { teamId = team.Id })"
+                               class="btn btn-outline-primary w-100">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        var team = Model.Teams.FirstOrDefault(t => t.Id == Model.SelectedTeamId);
+        var members = team.Users.ToList();
+        var teamTasks = Model.MainTasks.Where(t => t.TeamId == team.Id).ToList();
+
+    
+
+        <a href="@Url.Action("Index")" class="btn btn-light border mb-3">
+            ← Back to Teams
+        </a>
+
+        <h2 class="fw-bold text-dark">@team.Title</h2>
+        <p class="text-muted mb-4">Team details and members</p>
+
+        <div class="row g-4">
+
+            <!-- Team Members -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h5 class="text-dark mb-3">Team Members</h5>
+
+                        <div class="d-flex flex-column gap-3">
+
+                            @foreach (var member in members)
+                            {
+                                <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                                    <div class="d-flex align-items-center gap-3">
+
+                                        <!-- Avatar simplified -->
+                                        <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center"
+                                             style="width: 45px; height: 45px;">
+                                            @member.FirstName[0]@member.LastName[0]
+                                        </div>
+
+                                        <div>
+                                            <p class="mb-0 fw-bold">@member.FirstName @member.LastName</p>
+                                            <small class="text-muted">@member.Email</small>
+                                        </div>
+                                    </div>
+
+                                    @* @if (member.IsAdmin)
+                                    {
+                                        <span class="badge bg-purple text-dark">Admin</span>
+                                    } *@
+                                </div>
+                            }
+
+                            <button class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2">
+                                <i class="bi bi-plus-lg"></i>
+                                Add Member
+                            </button>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Tasks -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+
+                        <h5 class="text-dark mb-3">Assigned Projects</h5>
+
+                        <div class="d-flex flex-column gap-2" style="max-height: 350px; overflow-y: auto;">
+
+                            @if (teamTasks.Any())
+                            {
+                                @foreach (var task in teamTasks)
+                                {
+                                    <div class="p-3 bg-light rounded border hover-shadow-sm">
+                                        <p class="fw-bold mb-1">@task.Title</p>
+                                        <small class="text-muted">@task.Description</small>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <p class="text-center text-muted py-4">No projects assigned</p>
+                            }
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+
+</div>

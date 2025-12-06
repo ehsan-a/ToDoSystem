@@ -1,0 +1,56 @@
+﻿@model List<MvcToDoList.ViewModels.TeamManagementViewModel>
+@{
+    ViewData["Title"] = "Teams";
+}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark">Teams</h2>
+            <p class="text-muted">Manage your teams and members</p>
+        </div>
+
+        <a href="/Teams/Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-2"></i>
+            Create Team
+        </a>
+    </div>
+
+    <!-- Teams Grid -->
+    <div class="row g-4">
+
+        @foreach (var team in Model)
+        {
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+
+                        <h5 class="fw-bold text-dark mb-2">@team.Title</h5>
+
+                        <div class="mb-3">
+                            <p class="mb-1 text-muted">
+                                <i class="bi bi-people me-2"></i>
+                                @team.MembersCount members
+                            </p>
+                            <p class="mb-0 text-muted">
+                                <i class="bi bi-kanban me-2"></i>
+                                @team.ProjectsCount projects
+                            </p>
+                        </div>
+
+                        <div class="mt-auto">
+                            <a asp-action="Teams" asp-route-id="@team.Id" class="btn btn-outline-primary w-100">
+                                View Team
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+</div>

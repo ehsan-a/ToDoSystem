@@ -1,0 +1,252 @@
+﻿@model UserManagementViewModel
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark">User Management</h2>
+            <p class="text-muted">Manage users, roles, and permissions</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">
+            <i class="bi bi-person-plus me-2"></i>
+            Add User
+        </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">Total Users</p>
+                        <h4>@Model.Users.Count()</h4>
+                    </div>
+                    <div class="stats-icon bg-primary bg-opacity-10">
+                        <i class="bi bi-people text-primary fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">Active Users</p>
+                        <h4>@Model.Users.Count()</h4>
+                    </div>
+                    <div class="stats-icon bg-success bg-opacity-10">
+                        <i class="bi bi-power text-success fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">Admins</p>
+                        @* <h4>@Model.Users.Count(u => u.IsAdmin)</h4> *@
+                        <h4>#5#</h4>
+                    </div>
+                    <div class="stats-icon bg-purple bg-opacity-10">
+                        <i class="bi bi-shield-lock text-purple fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3 shadow-sm">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <p class="text-muted mb-1">Teams</p>
+                        <h4>@Model.Teams.Count()</h4>
+                    </div>
+                    <div class="stats-icon bg-warning bg-opacity-10">
+                        <i class="bi bi-people text-warning fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card p-4 shadow-sm mb-4">
+        <form method="get" class="row g-3">
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Search users..."
+                           value="@Model.SearchQuery" />
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <select class="form-select" name="role">
+                    <option value="all">All Roles</option>
+                    <option value="admin">Admin</option>
+                    <option value="user">User</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <select class="form-select" name="status">
+                    <option value="all">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Team</th>
+                        <th>Status</th>
+                        <th>Last Active</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.FilteredUsers)
+                    {
+                        var team = Model.Teams.FirstOrDefault(t => t.Id == user.TeamId);
+
+                        <tr data-bs-toggle="offcanvas" data-bs-target="#userDetails"
+                            onclick="loadUserDetails(@user.Id)">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2"
+                                         style="width:40px;height:40px;">
+                                        @user.FirstName[0]@user.LastName[0]
+                                    </div>
+                                    @user.FirstName @user.LastName
+                                </div>
+                            </td>
+                            <td>@user.Email</td>
+                            <td>
+                                @* <span class="badge bg-@(user.IsAdmin ? "primary" : "secondary")">
+                                    @user.Role
+                                </span> *@
+                                <span class="badge bg-primary">
+                                    #User Role#
+                                </span>
+                            </td>
+                            <td>
+                                @(team?.Title ?? "No team")
+                            </td>
+                            <td>
+                                @* <span class="badge bg-@(user.IsActive ? "success" : "danger")">
+                                    @(user.IsActive ? "Active" : "Inactive")
+                                </span> *@
+                                <span class="badge bg-success">
+                                    #Active#
+                                </span>
+                            </td>
+                            <td>
+                                <i class="bi bi-calendar me-1"></i>
+                                @* @user.LastActive *@
+                                #Last Active#
+                            </td>
+                            <td>
+                                <button class="btn btn-light btn-sm">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- User Details Drawer (Offcanvas) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="userDetails">
+    <div class="offcanvas-header">
+        <h5>User Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body" id="user-details-container">
+    </div>
+</div>
+
+<!-- Create User Modal -->
+<div class="modal fade" id="createUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content p-3">
+            <h5 class="modal-title">Create New User</h5>
+
+            <div class="modal-body">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>First Name</label>
+                        <input class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label>Last Name</label>
+                        <input class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <label>Email</label>
+                    <input type="email" class="form-control" />
+                </div>
+
+                <div class="mt-3">
+                    <label>Role</label>
+                    <select class="form-select">
+                        <option>User</option>
+                        <option>Admin</option>
+                    </select>
+                </div>
+
+                <div class="mt-3">
+                    <label>Team</label>
+                    <select class="form-select">
+                        <option>No team</option>
+                        @foreach (var team in Model.Teams)
+                        {
+                            <option value="@team.Id">@team.Title</option>
+                        }
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary">Create User</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function loadUserDetails(id) {
+        fetch('/Admin/GetUserDetails/' + id)
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('user-details-container').innerHTML = html;
+            });
+    }
+</script>

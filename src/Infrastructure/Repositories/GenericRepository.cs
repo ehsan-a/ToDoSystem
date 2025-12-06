@@ -1,0 +1,56 @@
+﻿using Infrastructure.Specifications;
+using Microsoft.EntityFrameworkCore;
+using Application.Interfaces;
+using Infrastructure.Persistence;
+
+namespace Infrastructure.Repositories
+{
+    public class GenericRepository<T> : IGenericRepository<T> where T : class
+    {
+        private readonly MvcToDoListContext _context;
+        public GenericRepository(MvcToDoListContext context)
+        {
+            _context = context;
+        }
+        public async Task<IEnumerable<T>> GetAllAsync(ISpecification<T> spec, CancellationToken cancellationToken = default)
+        {
+            var queryable = _context.Set<T>().AsQueryable();
+            queryable = SpecificationEvaluator<T>.GetQuery(queryable, spec);
+            return await queryable.ToListAsync(cancellationToken);
+        }
+
+        public async Task<T> GetByIdAsync(int id, ISpecification<T> spec, CancellationToken cancellationToken = default)
+        {
+            var queryable = _context.Set<T>().AsQueryable();
+            queryable = SpecificationEvaluator<T>.GetQuery(queryable, spec);
+            return await queryable.FirstOrDefaultAsync(e => EF.Property<int>(e, "Id") == id, cancellationToken);
+        }
+
+        public async Task<T> GetByIdAsync(string id, ISpecification<T> spec, CancellationToken cancellationToken = default)
+        {
+            var queryable = _context.Set<T>().AsQueryable();
+            queryable = SpecificationEvaluator<T>.GetQuery(queryable, spec);
+            return await queryable.FirstOrDefaultAsync(e => EF.Property<string>(e, "Id") == id, cancellationToken);
+        }
+
+        public async Task AddAsync(T entity, CancellationToken cancellationToken = default)
+        {
+            await _context.Set<T>().AddAsync(entity, cancellationToken);
+        }
+
+        public void Update(T entity)
+        {
+            _context.Set<T>().Update(entity);
+        }
+
+        public void Delete(T entity)
+        {
+            _context.Set<T>().Remove(entity);
+        }
+        public async Task<bool> ExistsAsync(int id, ISpecification<T> spec, CancellationToken cancellationToken)
+        {
+            var entity = await GetByIdAsync(id, spec, cancellationToken);
+            return entity != null;
+        }
+    }
+}

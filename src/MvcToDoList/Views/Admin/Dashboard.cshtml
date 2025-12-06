@@ -1,0 +1,256 @@
+﻿@model MvcToDoList.ViewModels.DashboardViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container py-4">
+
+    <!-- Header -->
+    <div class="mb-4">
+        <h1 class="fw-bold text-dark">Dashboard</h1>
+        <p class="text-muted">Welcome back, @Model.CurrentUser.FirstName! Here's your overview.</p>
+    </div>
+
+
+    <!-- Today Section -->
+    <h3 class="fw-bold mb-3">Today</h3>
+
+    <div class="row g-3">
+
+        <!-- Solo Tasks Today -->
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3">
+                <h6 class="text-muted">Solo Tasks Due</h6>
+                <h2 class="fw-bold">@Model.TodaySoloTasks.Count</h2>
+            </div>
+        </div>
+
+        <!-- SubTasks Today -->
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3">
+                <h6 class="text-muted">SubTasks Due</h6>
+                <h2 class="fw-bold">@Model.TodaySubTasks.Count</h2>
+            </div>
+        </div>
+
+        <!-- Overdue -->
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3 border-danger">
+                <h6 class="text-danger">Overdue Tasks</h6>
+                <h2 class="fw-bold text-danger">
+                    @(Model.OverdueSoloTasks.Count + Model.OverdueSubTasks.Count)
+                </h2>
+            </div>
+        </div>
+
+        <!-- Completion Rate -->
+        <div class="col-md-3">
+            <div class="card shadow-sm p-3">
+                <h6 class="text-muted">Completion Rate</h6>
+                <h2 class="fw-bold">
+                    @Model.StatusDistribution.SuccessPercentage %
+                </h2>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Weather + Holiday -->
+    <div class="row mt-4 g-3">
+
+        <!-- Weather widget -->
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h5 class="fw-bold mb-2">Today's Weather</h5>
+
+                <p class="mb-1"><strong>Condition:</strong> @Model.TodayWeather.Condition</p>
+                <p class="mb-1"><strong>Temperature:</strong> @Model.TodayWeather.Temp °C</p>
+                <p class="mb-1"><strong>Rain:</strong> @Model.TodayWeather.RainChance %</p>
+            </div>
+        </div>
+
+        <!-- Holiday Banner -->
+        @if (Model.UpcomingHoliday != null)
+        {
+            <div class="col-md-8">
+                <div class="card shadow-sm p-4 bg-light">
+                    <h4 class="fw-bold text-primary">Upcoming Holiday</h4>
+                    <p class="mb-1"><strong>@Model.UpcomingHoliday.Date.ToShortDateString()</strong></p>
+                    <p class="fw-bold">@Model.UpcomingHoliday.Name</p>
+                </div>
+            </div>
+        }
+    </div>
+
+
+
+    <!-- This Week Section -->
+    <h3 class="fw-bold mt-5">This Week</h3>
+
+    <div class="row g-4">
+
+        <!-- Task Distribution Chart -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm p-3">
+                <h5 class="mb-3 fw-bold">Task Distribution</h5>
+                <canvas id="taskDistributionChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Status Chart -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm p-3">
+                <h5 class="mb-3 fw-bold">Status Distribution</h5>
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Weekly Tasks -->
+    <div class="row mt-4 g-4">
+
+        <!-- Solo Tasks -->
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3">
+                <h5 class="fw-bold mb-3">Upcoming Solo Tasks</h5>
+
+                @if (!Model.WeekSoloTasks.Any())
+                {
+                    <p class="text-muted">No upcoming solo tasks.</p>
+                }
+                else
+                {
+                    foreach (var t in Model.WeekSoloTasks.Take(3))
+                    {
+                        <div class="border rounded p-2 mb-2">
+                            <strong>@t.Title</strong>
+                            <p class="small text-muted mb-0">@t.Deadline</p>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- SubTasks -->
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3">
+                <h5 class="fw-bold mb-3">Upcoming SubTasks</h5>
+
+                @if (!Model.WeekSubTasks.Any())
+                {
+                    <p class="text-muted">No upcoming subtasks.</p>
+                }
+                else
+                {
+                    foreach (var st in Model.WeekSubTasks.Take(3))
+                    {
+                        <div class="border rounded p-2 mb-2">
+                            <strong>@st.Title</strong>
+                            <p class="small text-muted mb-0">@st.Deadline.ToShortDateString()</p>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+    </div>
+
+
+
+    <!-- Overdue Section -->
+    @if (Model.OverdueSoloTasks.Any() || Model.OverdueSubTasks.Any())
+    {
+        <h3 class="fw-bold mt-5 text-danger">Overdue Tasks</h3>
+
+        <div class="row g-4">
+
+            <!-- Solo -->
+            @if (Model.OverdueSoloTasks.Any())
+            {
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-danger bg-danger bg-opacity-10 p-3">
+                        <h5 class="fw-bold text-danger mb-3">Overdue Solo Tasks</h5>
+
+                        @foreach (var t in Model.OverdueSoloTasks)
+                        {
+                            <div class="border rounded p-2 mb-2">
+                                <strong>@t.Title</strong>
+                                <p class="small text-muted">@t.Deadline</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- SubTasks -->
+            @if (Model.OverdueSubTasks.Any())
+            {
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-danger bg-danger bg-opacity-10 p-3">
+                        <h5 class="fw-bold text-danger mb-3">Overdue SubTasks</h5>
+
+                        @foreach (var st in Model.OverdueSubTasks)
+                        {
+                            <div class="border rounded p-2 mb-2">
+                                <strong>@st.Title</strong>
+                                <p class="small text-muted">@st.Deadline.ToShortDateString()</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+</div>
+
+
+
+<!-- =================== Charts Scripts ==================== -->
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // ======== Task Distribution ========
+        const taskLabels = @Html.Raw(JsonSerializer.Serialize(Model.TaskDistribution.Labels));
+        const taskValues = @Html.Raw(JsonSerializer.Serialize(Model.TaskDistribution.Data));
+
+        const taskConfig = {
+            labels: taskLabels,
+            datasets: [{
+                label: "Tasks",
+                data: taskValues,
+                backgroundColor: ["#0d6efd", "#198754", "#ffc107", "#dc3545"]
+            }]
+        };
+
+        new Chart(document.getElementById("taskDistributionChart"), {
+            type: 'pie',
+            data: taskConfig
+        });
+
+
+        // ======== Status Distribution ========
+        const statusLabels = @Html.Raw(JsonSerializer.Serialize(Model.StatusDistribution.Labels));
+        const statusValues = @Html.Raw(JsonSerializer.Serialize(Model.StatusDistribution.Data));
+
+        const statusConfig = {
+            labels: statusLabels,
+            datasets: [{
+                label: "Status",
+                data: statusValues,
+                backgroundColor: ["#198754", "#ffc107", "#dc3545"]
+            }]
+        };
+
+        new Chart(document.getElementById("statusChart"), {
+            type: 'doughnut',
+            data: statusConfig
+        });
+    </script>
+}
